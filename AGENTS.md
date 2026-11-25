@@ -34,7 +34,7 @@ ML Kit GenAI Image Description test app: the user takes a photo and the app desc
 - Build: Gradle with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`). Do not hardcode dependency strings in `build.gradle.kts`.
 
 - Package        : `be.ilonadefevere.mlkittest`
-- SDK levels     : minSdk 36, targetSdk 37, compileSdk 37
+- SDK levels     : minSdk 29, targetSdk 37, compileSdk 37
 - Gradle project : `MLKitTest/` (single `app` module)
 
 ### Repository structure
@@ -43,6 +43,7 @@ ML Kit GenAI Image Description test app: the user takes a photo and the app desc
 MLKitTest/app/src/main/java/be/ilonadefevere/mlkittest/
   MainActivity.kt                      edge-to-edge activity hosting AppNavigation
   data/ImageDescriptionRepository.kt   ML Kit describer: feature check, download, streaming inference
+  data/ImageLabelRepository.kt         ML Kit Image Labeling fallback: top labels for unsupported devices
   ui/navigation/                       Routes.kt, AppNavigation.kt (Navigation 3 keys and NavDisplay)
   ui/home/                             HomeScreen.kt (round camera button)
   ui/camera/                           CameraScreen.kt, CameraPermission.kt (CameraX and CAMERA permission)
@@ -58,13 +59,13 @@ Captured photos are saved to `cacheDir/photos/`; only the file path travels on t
 |---|---|
 | Home | Shows a round camera button that opens the camera. |
 | Camera | Live CameraX preview; captures a photo. Requests the `CAMERA` permission first. |
-| Description | Shows the captured photo and the generated description. |
+| Description | Shows the captured photo and the generated description, or a basic label description on unsupported devices. |
 
 ### ML Kit GenAI notes
 
 - The API only works on supported devices (Gemini Nano via AICore). Always check the feature status before use, and handle the states where the feature is unavailable, downloadable, or downloading.
-- Show a clear message on unsupported devices instead of crashing; the emulator is usually not supported, so test on a real supported device.
-- Release the image describer client when it is no longer needed.
+- On unsupported devices, fall back to the bundled ML Kit Image Labeling base model and say that the description is basic. The emulator is usually not supported, so it shows the fallback; test Gemini Nano on a real supported device.
+- Release the image describer and image labeler clients when they are no longer needed.
 - Use Context7 to look up the current API before writing ML Kit code; the GenAI APIs are new and change often.
 
 ## Skills
