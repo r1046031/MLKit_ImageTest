@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">MLKit Test</string>
+
+    <!-- Home -->
+    <string name="open_camera">Open camera</string>
+    <string name="home_hint">Take a photo and let on-device AI describe it.</string>
 </resources>
