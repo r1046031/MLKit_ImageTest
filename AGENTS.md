@@ -1,0 +1,83 @@
+# AGENTS
+
+## Hard rules
+
+- Never read, search, print, or otherwise access the contents of `.env` files. Never create or modify `.env` files.
+- Always use the `grilling` skill when asked a question about this project, or when a request is unclear.
+- Before starting a task, check for relevant skills and use the applicable skill before consulting an MCP server. Use an MCP server only when it is relevant and needed for the task.
+- Follow the [ub-quality skill](.agents/skills/ub-quality/SKILL.md) and the Kotlin/Android [clean-code skill](.agents/skills/clean-code/SKILL.md) whenever you create, modify, or review code or documentation.
+- Unless the user explicitly says not to, use the [project-planning skill](.agents/skills/project-planning/SKILL.md) to make a concise implementation plan and get the user's approval before making changes. Save implementation plans under `docs/plans/` and remove the task's plan after the work is complete, unless the user asks to keep it. Keep a plan-only request's plan as its requested deliverable.
+- Follow the [committing skill](.agents/skills/committing/SKILL.md) for every added file, deleted file, or significant change to an existing file. Handle each one separately: briefly tell the user what changed and why, draft a short imperative commit message, and ask for an explicit yes/no commit approval using the available button prompt. Wait for the answer before proceeding. A yes authorizes only that change's commit; stage only that change. A no means do not commit and continue only if the user otherwise wants the task to continue. Ask permission before any other Git command or Git-related action, including staging outside an approved commit, branching, or pushing.
+- Never commit before showing the exact proposed commit message to the user and receiving explicit approval.
+- Do not perform unrequested actions, create unrequested files, or add features beyond what the user asked for.
+
+## GitHub
+
+- Reading from GitHub is allowed.
+- Never write to GitHub (push, create, update, comment on, close, or delete pull requests, branches, files, or any other data) without the user's explicit permission.
+- GitHub issues are not used in this project. Do not create or manage issues.
+
+## Student and learning context
+
+- This project is built by a **student** for the **AI Driven Android Development** course. The goal is to learn Android development by working together with AI agents.
+- Explain the *why* behind changes: Compose state, lifecycle, CameraX use cases, permission flow, ML Kit feature availability, and architectural choices.
+- Act as a guide and mentor. Do not make silent edits; point out key concepts, Kotlin idioms, and Android best practices so the student learns while building.
+
+## Project
+
+ML Kit GenAI Image Description test app: the user takes a photo and the app describes it with on-device AI.
+
+- Language: Kotlin
+- UI: Jetpack Compose with Material 3, single activity
+- Camera: CameraX
+- AI: [ML Kit GenAI Image Description API](https://developers.google.com/ml-kit/genai/image-description/android), which runs Gemini Nano on-device through AICore
+- Build: Gradle with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`). Do not hardcode dependency strings in `build.gradle.kts`.
+
+The Android Studio project has not been created yet. Update this file with the package name, SDK levels and repository structure once it exists.
+
+### Screens
+
+| Screen | Purpose |
+|---|---|
+| Home | Shows a round camera button that opens the camera. |
+| Camera | Live CameraX preview; captures a photo. Requests the `CAMERA` permission first. |
+| Description | Shows the captured photo and the generated description. |
+
+### ML Kit GenAI notes
+
+- The API only works on supported devices (Gemini Nano via AICore). Always check the feature status before use, and handle the states where the feature is unavailable, downloadable, or downloading.
+- Show a clear message on unsupported devices instead of crashing; the emulator is usually not supported, so test on a real supported device.
+- Release the image describer client when it is no longer needed.
+- Use Context7 to look up the current API before writing ML Kit code; the GenAI APIs are new and change often.
+
+## Skills
+
+Agent skills live in `.agents/skills`. Skills installed from GitHub are pinned in `skills-lock.json`.
+
+| Skill | Use for |
+|---|---|
+| `project-planning` | Plans before changes |
+| `committing` | Approval-gated commit per change |
+| `ub-quality`, `clean-code` | Code and documentation quality |
+| `grill-me`, `grilling` | Clarifying unclear requests and stress-testing plans |
+| `camerax` | Camera preview and capture |
+| `navigation-3` | Navigation between the three screens |
+| `android-permissions-security` | The `CAMERA` runtime permission |
+| `edge-to-edge` | Window insets and edge-to-edge layout |
+| `hilt` | Dependency injection, if the project adopts it |
+
+## MCP server
+
+- Context7 (`@upstash/context7-mcp`) provides current library documentation. It is configured in `.mcp.json` (Claude Code) and `.agents/plugins/project-mcp/mcp_config.json`.
+- It reads `CONTEXT7_API_KEY` from the local `.env` file (template: `.env.example`) through `dotenv-cli`.
+
+## Build and verify
+
+Once the Gradle project exists, run from the repository root:
+
+```bash
+./gradlew assembleDebug
+./gradlew test
+```
+
+After editing code or build scripts, verify that the project builds.
