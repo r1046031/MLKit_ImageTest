@@ -33,7 +33,24 @@ ML Kit GenAI Image Description test app: the user takes a photo and the app desc
 - AI: [ML Kit GenAI Image Description API](https://developers.google.com/ml-kit/genai/image-description/android), which runs Gemini Nano on-device through AICore
 - Build: Gradle with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`). Do not hardcode dependency strings in `build.gradle.kts`.
 
-The Android Studio project has not been created yet. Update this file with the package name, SDK levels and repository structure once it exists.
+- Package        : `be.ilonadefevere.mlkittest`
+- SDK levels     : minSdk 36, targetSdk 37, compileSdk 37
+- Gradle project : `MLKitTest/` (single `app` module)
+
+### Repository structure
+
+```
+MLKitTest/app/src/main/java/be/ilonadefevere/mlkittest/
+  MainActivity.kt                      edge-to-edge activity hosting AppNavigation
+  data/ImageDescriptionRepository.kt   ML Kit describer: feature check, download, streaming inference
+  ui/navigation/                       Routes.kt, AppNavigation.kt (Navigation 3 keys and NavDisplay)
+  ui/home/                             HomeScreen.kt (round camera button)
+  ui/camera/                           CameraScreen.kt, CameraPermission.kt (CameraX and CAMERA permission)
+  ui/description/                      DescriptionScreen.kt, DescriptionViewModel.kt, DescriptionUiState.kt
+  ui/theme/                            Material 3 theme
+```
+
+Captured photos are saved to `cacheDir/photos/`; only the file path travels on the back stack.
 
 ### Screens
 
@@ -73,7 +90,7 @@ Agent skills live in `.agents/skills`. Skills installed from GitHub are pinned i
 
 ## Build and verify
 
-Once the Gradle project exists, run from the repository root:
+Run from `MLKitTest/`:
 
 ```bash
 ./gradlew assembleDebug
