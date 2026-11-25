@@ -84,13 +84,33 @@ private fun DescriptionSection(
     onRetry : () -> Unit,
 ) {
     when (status) {
-        DescriptionStatus.CheckingFeature -> ProgressMessage(stringResource(R.string.checking_feature))
-        DescriptionStatus.Downloading     -> ProgressMessage(stringResource(R.string.downloading_model))
-        is DescriptionStatus.Generating   -> GeneratingDescription(status.partialText)
-        is DescriptionStatus.Success      -> DescriptionText(status.text)
-        DescriptionStatus.Unavailable     -> Text(stringResource(R.string.description_unavailable))
-        DescriptionStatus.Error           -> ErrorMessage(onRetry)
+        DescriptionStatus.CheckingFeature   -> ProgressMessage(stringResource(R.string.checking_feature))
+        DescriptionStatus.Downloading       -> ProgressMessage(stringResource(R.string.downloading_model))
+        is DescriptionStatus.Generating     -> GeneratingDescription(status.partialText)
+        is DescriptionStatus.Success        -> DescriptionText(status.text)
+        is DescriptionStatus.BasicSuccess   -> BasicDescription(status.labels)
+        DescriptionStatus.NothingRecognised -> BasicNote(stringResource(R.string.nothing_recognised))
+        DescriptionStatus.Error             -> ErrorMessage(onRetry)
     }
+}
+
+@Composable
+private fun BasicDescription(labels: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DescriptionText(
+            stringResource(R.string.basic_description, labels.joinToString { it.lowercase() }),
+        )
+        BasicNote(stringResource(R.string.basic_description_note))
+    }
+}
+
+@Composable
+private fun BasicNote(text: String) {
+    Text(
+        text  = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -141,6 +161,19 @@ private fun DescriptionContentPreview() {
         DescriptionContent(
             uiState = DescriptionUiState(
                 description = DescriptionStatus.Success("A cup of coffee on a wooden table."),
+            ),
+            onRetry = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BasicDescriptionPreview() {
+    MLKitTestTheme {
+        DescriptionContent(
+            uiState = DescriptionUiState(
+                description = DescriptionStatus.BasicSuccess(listOf("Cup", "Table", "Food")),
             ),
             onRetry = {},
         )

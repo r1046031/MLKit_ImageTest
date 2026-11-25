@@ -20,7 +20,9 @@
     <string name="checking_feature">Checking whether on-device AI is available…</string>
     <string name="downloading_model">Downloading the on-device AI model. This only happens once…</string>
     <string name="generating_description">Describing your photo…</string>
-    <string name="description_unavailable">Image description is not supported on this device. It needs a device that runs Gemini Nano; most emulators do not.</string>
+    <string name="basic_description">This photo probably shows: %1$s.</string>
+    <string name="basic_description_note">Basic description: advanced AI isn\'t supported on this device.</string>
+    <string name="nothing_recognised">Couldn\'t recognise anything in this photo.</string>
     <string name="description_error">Something went wrong while describing the photo.</string>
     <string name="retry">Try again</string>
 </resources>
