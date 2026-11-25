@@ -10,4 +10,8 @@
     <string name="grant_camera_permission">Allow camera</string>
     <string name="camera_permission_denied">Camera access is turned off. You can allow it in the app settings.</string>
     <string name="open_settings">Open settings</string>
+
+    <!-- Camera -->
+    <string name="take_photo">Take photo</string>
+    <string name="capture_failed">Could not take the photo. Please try again.</string>
 </resources>
