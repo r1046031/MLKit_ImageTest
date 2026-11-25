@@ -14,4 +14,13 @@
     <!-- Camera -->
     <string name="take_photo">Take photo</string>
     <string name="capture_failed">Could not take the photo. Please try again.</string>
+
+    <!-- Description -->
+    <string name="captured_photo">Captured photo</string>
+    <string name="checking_feature">Checking whether on-device AI is available…</string>
+    <string name="downloading_model">Downloading the on-device AI model. This only happens once…</string>
+    <string name="generating_description">Describing your photo…</string>
+    <string name="description_unavailable">Image description is not supported on this device. It needs a device that runs Gemini Nano; most emulators do not.</string>
+    <string name="description_error">Something went wrong while describing the photo.</string>
+    <string name="retry">Try again</string>
 </resources>
