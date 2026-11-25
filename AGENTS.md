@@ -69,7 +69,7 @@ Agent skills live in `.agents/skills`. Skills installed from GitHub are pinned i
 ## MCP server
 
 - Context7 (`@upstash/context7-mcp`) provides current library documentation. It is configured in `.mcp.json` (Claude Code) and `.agents/plugins/project-mcp/mcp_config.json`.
-- It reads `CONTEXT7_API_KEY` from the local `.env` file (template: `.env.example`) through `dotenv-cli`.
+- It runs without an API key (anonymous access with lower rate limits).
 
 ## Build and verify
 
