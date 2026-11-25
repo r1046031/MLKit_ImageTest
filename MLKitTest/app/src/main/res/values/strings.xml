@@ -4,4 +4,10 @@
     <!-- Home -->
     <string name="open_camera">Open camera</string>
     <string name="home_hint">Take a photo and let on-device AI describe it.</string>
+
+    <!-- Camera permission -->
+    <string name="camera_permission_rationale">The camera is needed to take the photo that the app describes.</string>
+    <string name="grant_camera_permission">Allow camera</string>
+    <string name="camera_permission_denied">Camera access is turned off. You can allow it in the app settings.</string>
+    <string name="open_settings">Open settings</string>
 </resources>
