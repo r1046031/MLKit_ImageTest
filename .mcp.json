@@ -6,12 +6,6 @@
         "/c",
         "npx",
         "-y",
-        "dotenv-cli",
-        "-e",
-        ".env",
-        "--",
-        "npx",
-        "-y",
         "@upstash/context7-mcp"
       ]
     }
