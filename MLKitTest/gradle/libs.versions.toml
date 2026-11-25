@@ -13,6 +13,7 @@ camerax               = "1.7.0"
 kotlinxSerialization  = "1.9.0"
 kotlinxCoroutines     = "1.10.2"
 mlkitImageDescription = "1.0.0-beta1"
+mlkitImageLabeling    = "17.0.9"
 
 [libraries]
 # AndroidX core and lifecycle
@@ -44,11 +45,13 @@ androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycl
 androidx-camera-compose   = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
 
 # Kotlin
-kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
-kotlinx-coroutines-guava   = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "kotlinxCoroutines" }
+kotlinx-serialization-core       = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-guava         = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
 
-# ML Kit GenAI
+# ML Kit
 mlkit-genai-image-description = { group = "com.google.mlkit", name = "genai-image-description", version.ref = "mlkitImageDescription" }
+mlkit-image-labeling          = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkitImageLabeling" }
 
 # Testing
 junit                  = { group = "junit", name = "junit", version.ref = "junit" }
