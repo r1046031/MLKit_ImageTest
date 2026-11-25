@@ -14,7 +14,10 @@ sealed interface DescriptionStatus {
     data class Generating(val partialText: String) : DescriptionStatus
     data class Success(val text: String) : DescriptionStatus
 
-    /** The device cannot run Gemini Nano (for example most emulators). */
-    data object Unavailable : DescriptionStatus
-    data object Error       : DescriptionStatus
+    /** Labels from the basic on-device model, used when the device cannot run Gemini Nano. */
+    data class BasicSuccess(val labels: List<String>) : DescriptionStatus
+
+    /** The basic model recognised nothing with enough confidence. */
+    data object NothingRecognised : DescriptionStatus
+    data object Error             : DescriptionStatus
 }
