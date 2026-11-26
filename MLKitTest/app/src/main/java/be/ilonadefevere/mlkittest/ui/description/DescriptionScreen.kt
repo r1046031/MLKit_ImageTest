@@ -89,6 +89,7 @@ private fun DescriptionSection(
         is DescriptionStatus.Generating     -> GeneratingDescription(status.partialText)
         is DescriptionStatus.Success        -> DescriptionText(status.text)
         is DescriptionStatus.BasicSuccess   -> BasicDescription(status.labels)
+        is DescriptionStatus.CloudError     -> BasicDescription(status.labels)
         DescriptionStatus.NothingRecognised -> BasicNote(stringResource(R.string.nothing_recognised))
         DescriptionStatus.Error             -> ErrorMessage(onRetry)
     }
