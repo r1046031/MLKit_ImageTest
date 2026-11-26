@@ -14,6 +14,8 @@ kotlinxSerialization  = "1.9.0"
 kotlinxCoroutines     = "1.10.2"
 mlkitImageDescription = "1.0.0-beta1"
 mlkitImageLabeling    = "17.0.9"
+firebaseBom           = "35.2.0"
+googleServices        = "4.6.0"
 
 [libraries]
 # AndroidX core and lifecycle
@@ -53,6 +55,11 @@ kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "ko
 mlkit-genai-image-description = { group = "com.google.mlkit", name = "genai-image-description", version.ref = "mlkitImageDescription" }
 mlkit-image-labeling          = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkitImageLabeling" }
 
+# Firebase (versions come from the BoM)
+firebase-bom             = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-ai              = { group = "com.google.firebase", name = "firebase-ai" }
+firebase-appcheck-debug  = { group = "com.google.firebase", name = "firebase-appcheck-debug" }
+
 # Testing
 junit                  = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit         = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -62,3 +69,4 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 android-application  = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose       = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+google-services      = { id = "com.google.gms.google-services", version.ref = "googleServices" }
