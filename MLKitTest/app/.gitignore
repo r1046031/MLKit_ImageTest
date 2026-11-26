@@ -1,1 +1,3 @@
 /build
+# Firebase project config with API keys; never commit it.
+google-services.json
