@@ -37,15 +37,17 @@ import be.ilonadefevere.mlkittest.ui.theme.MLKitTestTheme
 fun DescriptionScreen(viewModel: DescriptionViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DescriptionContent(
-        uiState = uiState,
-        onRetry = viewModel::retry,
+        uiState           = uiState,
+        onRetry           = viewModel::retry,
+        onDescribeInCloud = viewModel::describeInCloud,
     )
 }
 
 @Composable
 private fun DescriptionContent(
-    uiState : DescriptionUiState,
-    onRetry : () -> Unit,
+    uiState           : DescriptionUiState,
+    onRetry           : () -> Unit,
+    onDescribeInCloud : () -> Unit,
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -58,8 +60,9 @@ private fun DescriptionContent(
         ) {
             uiState.photo?.let { photo -> CapturedPhoto(photo) }
             DescriptionSection(
-                status  = uiState.description,
-                onRetry = onRetry,
+                status            = uiState.description,
+                onRetry           = onRetry,
+                onDescribeInCloud = onDescribeInCloud,
             )
         }
     }
@@ -80,18 +83,57 @@ private fun CapturedPhoto(photo: Bitmap) {
 
 @Composable
 private fun DescriptionSection(
-    status  : DescriptionStatus,
-    onRetry : () -> Unit,
+    status            : DescriptionStatus,
+    onRetry           : () -> Unit,
+    onDescribeInCloud : () -> Unit,
 ) {
     when (status) {
         DescriptionStatus.CheckingFeature   -> ProgressMessage(stringResource(R.string.checking_feature))
         DescriptionStatus.Downloading       -> ProgressMessage(stringResource(R.string.downloading_model))
         is DescriptionStatus.Generating     -> GeneratingDescription(status.partialText)
-        is DescriptionStatus.Success        -> DescriptionText(status.text)
-        is DescriptionStatus.BasicSuccess   -> BasicDescription(status.labels)
-        is DescriptionStatus.CloudError     -> BasicDescription(status.labels)
-        DescriptionStatus.NothingRecognised -> BasicNote(stringResource(R.string.nothing_recognised))
+        is DescriptionStatus.Success        -> FullDescription(status.text, status.fromCloud)
+        is DescriptionStatus.BasicSuccess   -> BasicResult(status.labels, cloudFailed = false, onDescribeInCloud)
+        DescriptionStatus.NothingRecognised -> BasicResult(emptyList(), cloudFailed = false, onDescribeInCloud)
+        is DescriptionStatus.CloudError     -> BasicResult(status.labels, cloudFailed = true, onDescribeInCloud)
         DescriptionStatus.Error             -> ErrorMessage(onRetry)
+    }
+}
+
+@Composable
+private fun FullDescription(text: String, fromCloud: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DescriptionText(text)
+        if (fromCloud) {
+            BasicNote(stringResource(R.string.cloud_description_note))
+        }
+    }
+}
+
+/**
+ * The basic on-device result, plus a button that sends the photo to cloud Gemini. The button text
+ * says the photo goes to Google, so tapping it is the user's consent for this one photo.
+ */
+@Composable
+private fun BasicResult(
+    labels            : List<String>,
+    cloudFailed       : Boolean,
+    onDescribeInCloud : () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (labels.isEmpty()) {
+            BasicNote(stringResource(R.string.nothing_recognised))
+        } else {
+            BasicDescription(labels)
+        }
+        if (cloudFailed) {
+            Text(
+                text  = stringResource(R.string.cloud_error),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Button(onClick = onDescribeInCloud) {
+            Text(stringResource(R.string.describe_in_cloud))
+        }
     }
 }
 
@@ -163,7 +205,8 @@ private fun DescriptionContentPreview() {
             uiState = DescriptionUiState(
                 description = DescriptionStatus.Success("A cup of coffee on a wooden table."),
             ),
-            onRetry = {},
+            onRetry           = {},
+            onDescribeInCloud = {},
         )
     }
 }
@@ -176,7 +219,39 @@ private fun BasicDescriptionPreview() {
             uiState = DescriptionUiState(
                 description = DescriptionStatus.BasicSuccess(listOf("Cup", "Table", "Food")),
             ),
-            onRetry = {},
+            onRetry           = {},
+            onDescribeInCloud = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CloudDescriptionPreview() {
+    MLKitTestTheme {
+        DescriptionContent(
+            uiState = DescriptionUiState(
+                description = DescriptionStatus.Success(
+                    text      = "A white cup of coffee on a wooden table next to a croissant.",
+                    fromCloud = true,
+                ),
+            ),
+            onRetry           = {},
+            onDescribeInCloud = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CloudErrorPreview() {
+    MLKitTestTheme {
+        DescriptionContent(
+            uiState = DescriptionUiState(
+                description = DescriptionStatus.CloudError(listOf("Cup", "Table", "Food")),
+            ),
+            onRetry           = {},
+            onDescribeInCloud = {},
         )
     }
 }

@@ -25,4 +25,9 @@
     <string name="nothing_recognised">Couldn\'t recognise anything in this photo.</string>
     <string name="description_error">Something went wrong while describing the photo.</string>
     <string name="retry">Try again</string>
+
+    <!-- Cloud description -->
+    <string name="describe_in_cloud">Get a better description (sends photo to Google)</string>
+    <string name="cloud_description_note">Described by Gemini in the cloud.</string>
+    <string name="cloud_error">Couldn\'t reach the cloud. Check your internet connection and try again.</string>
 </resources>
