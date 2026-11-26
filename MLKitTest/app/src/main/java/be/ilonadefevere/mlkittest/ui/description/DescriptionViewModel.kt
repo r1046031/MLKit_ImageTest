@@ -8,11 +8,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import be.ilonadefevere.mlkittest.data.CloudDescriptionRepository
 import be.ilonadefevere.mlkittest.data.FeatureAvailability
 import be.ilonadefevere.mlkittest.data.ImageDescriptionRepository
 import be.ilonadefevere.mlkittest.data.ImageLabelRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,18 +25,23 @@ private const val Tag = "DescriptionViewModel"
 
 /**
  * Loads the photo at [photoPath] and describes it with on-device Gemini Nano, or labels it with
- * the basic ML Kit model when the device cannot run Gemini Nano.
+ * the basic ML Kit model when the device cannot run Gemini Nano. On those devices the user can
+ * then ask cloud Gemini for a full description with [describeInCloud].
  */
 class DescriptionViewModel(
     private val photoPath       : String,
     private val repository      : ImageDescriptionRepository,
     private val labelRepository : ImageLabelRepository,
+    private val cloudRepository : CloudDescriptionRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DescriptionUiState())
     val uiState: StateFlow<DescriptionUiState> = _uiState.asStateFlow()
 
     private var describeJob: Job? = null
+
+    /** The basic labels, kept so a failed cloud request can fall back to them. */
+    private var basicLabels: List<String> = emptyList()
 
     init {
         describePhoto()
@@ -44,13 +51,30 @@ class DescriptionViewModel(
         describePhoto()
     }
 
+    /** Sends the photo to cloud Gemini; call only after the user agreed to upload it. */
+    fun describeInCloud() {
+        val photo = _uiState.value.photo ?: return
+        describeJob?.cancel()
+        describeJob = viewModelScope.launch {
+            try {
+                setStatus(DescriptionStatus.Generating(partialText = ""))
+                streamDescription(cloudRepository.describe(photo), fromCloud = true)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.e(Tag, "Describing the photo in the cloud failed", exception)
+                setStatus(DescriptionStatus.CloudError(basicLabels))
+            }
+        }
+    }
+
     private fun describePhoto() {
         describeJob?.cancel()
         describeJob = viewModelScope.launch {
             try {
                 val photo = _uiState.value.photo ?: loadPhoto()
                 if (prepareModel()) {
-                    generateDescription(photo)
+                    streamDescription(repository.describe(photo), fromCloud = false)
                 } else {
                     labelPhoto(photo)
                 }
@@ -88,18 +112,21 @@ class DescriptionViewModel(
         return true
     }
 
-    private suspend fun generateDescription(photo: Bitmap) {
+    /** Shows [textSoFar] while it streams in, then the finished description. */
+    private suspend fun streamDescription(textSoFar: Flow<String>, fromCloud: Boolean) {
         var description = ""
-        repository.describe(photo).collect { textSoFar ->
-            description = textSoFar
-            setStatus(DescriptionStatus.Generating(textSoFar))
+        textSoFar.collect { text ->
+            description = text
+            setStatus(DescriptionStatus.Generating(text))
         }
-        setStatus(DescriptionStatus.Success(description))
+        check(description.isNotBlank()) { "The model returned an empty description" }
+        setStatus(DescriptionStatus.Success(description, fromCloud))
     }
 
     private suspend fun labelPhoto(photo: Bitmap) {
         setStatus(DescriptionStatus.Generating(partialText = ""))
         val labels = labelRepository.labelPhoto(photo)
+        basicLabels = labels
         setStatus(
             if (labels.isEmpty()) DescriptionStatus.NothingRecognised
             else DescriptionStatus.BasicSuccess(labels),
@@ -125,6 +152,7 @@ class DescriptionViewModel(
                     photoPath       = photoPath,
                     repository      = ImageDescriptionRepository(context.applicationContext),
                     labelRepository = ImageLabelRepository(),
+                    cloudRepository = CloudDescriptionRepository(),
                 )
             }
         }
