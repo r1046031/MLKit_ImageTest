@@ -25,12 +25,13 @@
 
 ## Project
 
-ML Kit GenAI Image Description test app: the user takes a photo and the app describes it with on-device AI.
+ML Kit GenAI Image Description test app: the user takes a photo and the app describes it with on-device AI. On devices without Gemini Nano, the user can ask cloud Gemini for a full description.
 
 - Language: Kotlin
 - UI: Jetpack Compose with Material 3, single activity
 - Camera: CameraX
 - AI: [ML Kit GenAI Image Description API](https://developers.google.com/ml-kit/genai/image-description/android), which runs Gemini Nano on-device through AICore
+- Cloud AI: [Firebase AI Logic](https://firebase.google.com/docs/ai-logic) with the Gemini Developer API backend, used only when the user asks for it
 - Build: Gradle with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`). Do not hardcode dependency strings in `build.gradle.kts`.
 
 - Package        : `be.ilonadefevere.mlkittest`
@@ -44,6 +45,7 @@ MLKitTest/app/src/main/java/be/ilonadefevere/mlkittest/
   MainActivity.kt                      edge-to-edge activity hosting AppNavigation
   data/ImageDescriptionRepository.kt   ML Kit describer: feature check, download, streaming inference
   data/ImageLabelRepository.kt         ML Kit Image Labeling fallback: top labels for unsupported devices
+  data/CloudDescriptionRepository.kt   Firebase AI Logic: streams a cloud Gemini description on request
   ui/navigation/                       Routes.kt, AppNavigation.kt (Navigation 3 keys and NavDisplay)
   ui/home/                             HomeScreen.kt (round camera button)
   ui/camera/                           CameraScreen.kt, CameraPermission.kt (CameraX and CAMERA permission)
@@ -59,7 +61,7 @@ Captured photos are saved to `cacheDir/photos/`; only the file path travels on t
 |---|---|
 | Home | Shows a round camera button that opens the camera. |
 | Camera | Live CameraX preview; captures a photo. Requests the `CAMERA` permission first. |
-| Description | Shows the captured photo and the generated description, or a basic label description on unsupported devices. |
+| Description | Shows the captured photo and the generated description. On unsupported devices, it shows a basic label description with a button that asks cloud Gemini for a full description. |
 
 ### ML Kit GenAI notes
 
@@ -67,6 +69,15 @@ Captured photos are saved to `cacheDir/photos/`; only the file path travels on t
 - On unsupported devices, fall back to the bundled ML Kit Image Labeling base model and say that the description is basic. The emulator is usually not supported, so it shows the fallback; test Gemini Nano on a real supported device.
 - Release the image describer and image labeler clients when they are no longer needed.
 - Use Context7 to look up the current API before writing ML Kit code; the GenAI APIs are new and change often.
+
+### Firebase AI Logic notes
+
+- Order: Gemini Nano on-device, then Image Labeling on-device, then cloud Gemini only after the user taps *"Get a better description (sends photo to Google)"*. The tap is the consent for that one photo; never upload a photo without it.
+- If the cloud request fails, keep the basic labels on screen (`DescriptionStatus.CloudError`).
+- Model: `gemini-4-hydrogen`, a stable free-tier model. Check the [models page](https://firebase.google.com/docs/ai-logic/models) before changing it.
+- Setup: each developer adds their own Firebase project's `google-services.json` to `MLKitTest/app/`. The file is git-ignored; never commit it.
+- App Check is enforced for AI Logic. `MainActivity` installs the **debug** provider, so register the debug secret from Logcat (`DebugAppCheckProvider`) in the Firebase console under App Check → Manage debug tokens.
+- Known risk: release builds also use the debug provider. Before any release, install it only in debug builds and use Play Integrity for release.
 
 ## Skills
 
@@ -99,3 +110,5 @@ Run from `MLKitTest/`:
 ```
 
 After editing code or build scripts, verify that the project builds.
+
+The Gradle daemon runs on JetBrains JDK 25 (`gradle/gradle-daemon-jvm.properties`). GraalVM's `jlink` fails on Android's system modules, so don't switch the daemon to GraalVM. Each machine points Gradle at its JDK with `org.gradle.java.installations.paths` in the user-level `~/.gradle/gradle.properties`, for example Android Studio's `jbr` folder.
