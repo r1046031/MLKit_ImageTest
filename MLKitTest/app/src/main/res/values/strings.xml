@@ -1,12 +1,14 @@
 <resources>
-    <string name="app_name">MLKit Test</string>
+    <string name="app_name">Bird ID</string>
 
     <!-- Home -->
     <string name="open_camera">Open camera</string>
-    <string name="home_hint">Take a photo and let on-device AI describe it.</string>
+    <string name="home_hint">Take or choose a photo of a bird to find out which species it is.</string>
+    <string name="choose_image">Choose image</string>
+    <string name="pick_failed">Couldn\'t open this image. Please choose another one.</string>
 
     <!-- Camera permission -->
-    <string name="camera_permission_rationale">The camera is needed to take the photo that the app describes.</string>
+    <string name="camera_permission_rationale">The camera is needed to take a photo of the bird you want to identify.</string>
     <string name="grant_camera_permission">Allow camera</string>
     <string name="camera_permission_denied">Camera access is turned off. You can allow it in the app settings.</string>
     <string name="open_settings">Open settings</string>

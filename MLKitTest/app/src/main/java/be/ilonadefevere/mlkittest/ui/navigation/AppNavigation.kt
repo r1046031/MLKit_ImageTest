@@ -15,7 +15,7 @@ import be.ilonadefevere.mlkittest.ui.description.DescriptionScreen
 import be.ilonadefevere.mlkittest.ui.description.DescriptionViewModel
 import be.ilonadefevere.mlkittest.ui.home.HomeScreen
 
-/** Home → Camera → Description; Back from Description returns to Home. */
+/** Home → Camera → Description, or Home → Description for a picked photo; Back from Description returns to Home. */
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(Home)
@@ -30,7 +30,10 @@ fun AppNavigation() {
         ),
         entryProvider   = entryProvider {
             entry<Home> {
-                HomeScreen(onOpenCamera = dropUnlessResumed { backStack.add(Camera) })
+                HomeScreen(
+                    onOpenCamera  = dropUnlessResumed { backStack.add(Camera) },
+                    onPhotoPicked = { photoPath -> backStack.add(Description(photoPath)) },
+                )
             }
             entry<Camera> {
                 CameraScreen(onPhotoCaptured = { photoPath -> backStack.replaceCamera(Description(photoPath)) })
