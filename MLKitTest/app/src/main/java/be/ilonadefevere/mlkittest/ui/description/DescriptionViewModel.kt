@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import be.ilonadefevere.mlkittest.data.CloudDescriptionRepository
+import be.ilonadefevere.mlkittest.data.BirdIdentificationRepository
 import be.ilonadefevere.mlkittest.data.FeatureAvailability
 import be.ilonadefevere.mlkittest.data.ImageDescriptionRepository
 import be.ilonadefevere.mlkittest.data.ImageLabelRepository
@@ -33,7 +33,7 @@ class DescriptionViewModel(
     private val photoPath       : String,
     private val repository      : ImageDescriptionRepository,
     private val labelRepository : ImageLabelRepository,
-    private val cloudRepository : CloudDescriptionRepository,
+    private val cloudRepository : BirdIdentificationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DescriptionUiState())
@@ -59,7 +59,7 @@ class DescriptionViewModel(
         describeJob = viewModelScope.launch {
             try {
                 setStatus(DescriptionStatus.Generating(partialText = ""))
-                streamDescription(cloudRepository.describe(photo), fromCloud = true)
+                streamDescription(cloudRepository.identify(photo), fromCloud = true)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -153,7 +153,7 @@ class DescriptionViewModel(
                     photoPath       = photoPath,
                     repository      = ImageDescriptionRepository(context.applicationContext),
                     labelRepository = ImageLabelRepository(),
-                    cloudRepository = CloudDescriptionRepository(),
+                    cloudRepository = BirdIdentificationRepository(),
                 )
             }
         }
