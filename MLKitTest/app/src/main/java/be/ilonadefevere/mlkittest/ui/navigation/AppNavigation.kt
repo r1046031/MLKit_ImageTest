@@ -1,7 +1,6 @@
 package be.ilonadefevere.mlkittest.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -37,9 +36,8 @@ fun AppNavigation() {
                 CameraScreen(onPhotoCaptured = { photoPath -> backStack.replaceCamera(Description(photoPath)) })
             }
             entry<Description> { route ->
-                val context = LocalContext.current
                 DescriptionScreen(
-                    viewModel = viewModel(factory = DescriptionViewModel.factory(route.photoPath, context)),
+                    viewModel = viewModel(factory = DescriptionViewModel.factory(route.photoPath)),
                 )
             }
         },

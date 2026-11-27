@@ -1,27 +1,24 @@
 package be.ilonadefevere.mlkittest.ui.description
 
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -37,17 +34,15 @@ import be.ilonadefevere.mlkittest.ui.theme.MLKitTestTheme
 fun DescriptionScreen(viewModel: DescriptionViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DescriptionContent(
-        uiState           = uiState,
-        onRetry           = viewModel::retry,
-        onDescribeInCloud = viewModel::describeInCloud,
+        uiState    = uiState,
+        onIdentify = viewModel::identify,
     )
 }
 
 @Composable
 private fun DescriptionContent(
-    uiState           : DescriptionUiState,
-    onRetry           : () -> Unit,
-    onDescribeInCloud : () -> Unit,
+    uiState    : DescriptionUiState,
+    onIdentify : () -> Unit,
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -58,18 +53,17 @@ private fun DescriptionContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            uiState.photo?.let { photo -> CapturedPhoto(photo) }
-            DescriptionSection(
-                status            = uiState.description,
-                onRetry           = onRetry,
-                onDescribeInCloud = onDescribeInCloud,
+            uiState.photo?.let { photo -> PhotoToIdentify(photo) }
+            IdentificationSection(
+                status     = uiState.status,
+                onIdentify = onIdentify,
             )
         }
     }
 }
 
 @Composable
-private fun CapturedPhoto(photo: Bitmap) {
+private fun PhotoToIdentify(photo: Bitmap) {
     Image(
         bitmap             = photo.asImageBitmap(),
         contentDescription = stringResource(R.string.captured_photo),
@@ -82,105 +76,56 @@ private fun CapturedPhoto(photo: Bitmap) {
 }
 
 @Composable
-private fun DescriptionSection(
-    status            : DescriptionStatus,
-    onRetry           : () -> Unit,
-    onDescribeInCloud : () -> Unit,
+private fun IdentificationSection(
+    status     : DescriptionStatus,
+    onIdentify : () -> Unit,
 ) {
     when (status) {
-        DescriptionStatus.CheckingFeature   -> ProgressMessage(stringResource(R.string.checking_feature))
-        DescriptionStatus.Downloading       -> ProgressMessage(stringResource(R.string.downloading_model))
-        is DescriptionStatus.Generating     -> GeneratingDescription(status.partialText)
-        is DescriptionStatus.Success        -> FullDescription(status.text, status.fromCloud)
-        is DescriptionStatus.BasicSuccess   -> BasicResult(status.labels, cloudFailed = false, onDescribeInCloud)
-        DescriptionStatus.NothingRecognised -> BasicResult(emptyList(), cloudFailed = false, onDescribeInCloud)
-        is DescriptionStatus.CloudError     -> BasicResult(status.labels, cloudFailed = true, onDescribeInCloud)
-        DescriptionStatus.Error             -> ErrorMessage(onRetry)
+        DescriptionStatus.LoadingPhoto   -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        DescriptionStatus.Ready          -> IdentifyButton(onIdentify)
+        is DescriptionStatus.Identifying -> IdentifyingBird(status.partialText)
+        is DescriptionStatus.Success     -> IdentificationResult(status.text)
+        is DescriptionStatus.Error       -> ErrorMessage(status.reason, onRetry = onIdentify)
     }
 }
 
+/** The button text says the photo goes to Google, so tapping it is the user's consent for this one photo. */
 @Composable
-private fun FullDescription(text: String, fromCloud: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DescriptionText(text)
-        if (fromCloud) {
-            BasicNote(stringResource(R.string.cloud_description_note))
-        }
-    }
-}
-
-/**
- * The basic on-device result, plus a button that sends the photo to cloud Gemini. The button text
- * says the photo goes to Google, so tapping it is the user's consent for this one photo.
- */
-@Composable
-private fun BasicResult(
-    labels            : List<String>,
-    cloudFailed       : Boolean,
-    onDescribeInCloud : () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (labels.isEmpty()) {
-            BasicNote(stringResource(R.string.nothing_recognised))
-        } else {
-            BasicDescription(labels)
-        }
-        if (cloudFailed) {
-            Text(
-                text  = stringResource(R.string.cloud_error),
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        Button(onClick = onDescribeInCloud) {
-            Text(stringResource(R.string.describe_in_cloud))
-        }
-    }
-}
-
-@Composable
-private fun BasicDescription(labels: List<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DescriptionText(
-            stringResource(R.string.basic_description, labels.joinToString { it.lowercase() }),
-        )
-        BasicNote(stringResource(R.string.basic_description_note))
-    }
-}
-
-@Composable
-private fun BasicNote(text: String) {
-    Text(
-        text  = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun ProgressMessage(message: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment     = Alignment.CenterVertically,
+private fun IdentifyButton(onIdentify: () -> Unit) {
+    Button(
+        onClick  = onIdentify,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-        Text(message)
+        Text(stringResource(R.string.identify_bird))
     }
 }
 
 @Composable
-private fun GeneratingDescription(partialText: String) {
+private fun IdentifyingBird(partialText: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         if (partialText.isEmpty()) {
-            Text(stringResource(R.string.generating_description))
+            Text(stringResource(R.string.identifying_bird))
         } else {
-            DescriptionText(partialText)
+            AnswerText(partialText)
         }
     }
 }
 
 @Composable
-private fun DescriptionText(text: String) {
+private fun IdentificationResult(text: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AnswerText(text)
+        Text(
+            text  = stringResource(R.string.identified_by_gemini),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AnswerText(text: String) {
     Text(
         text  = text,
         style = MaterialTheme.typography.bodyLarge,
@@ -188,70 +133,69 @@ private fun DescriptionText(text: String) {
 }
 
 @Composable
-private fun ErrorMessage(onRetry: () -> Unit) {
+private fun ErrorMessage(reason: ErrorReason, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.description_error))
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.retry))
+        Text(
+            text  = stringResource(reason.messageRes()),
+            color = MaterialTheme.colorScheme.error,
+        )
+        // Retrying cannot help when the photo itself could not be read.
+        if (reason != ErrorReason.PhotoUnreadable) {
+            Button(onClick = onRetry) {
+                Text(stringResource(R.string.retry))
+            }
         }
     }
 }
 
+@StringRes
+private fun ErrorReason.messageRes(): Int = when (this) {
+    ErrorReason.PhotoUnreadable -> R.string.error_photo_unreadable
+    ErrorReason.NoInternet      -> R.string.error_no_internet
+    ErrorReason.Configuration   -> R.string.error_configuration
+    ErrorReason.QuotaExceeded   -> R.string.error_quota_exceeded
+    ErrorReason.EmptyResponse   -> R.string.error_empty_response
+    ErrorReason.Unknown         -> R.string.error_unknown
+}
+
 @Preview(showBackground = true)
 @Composable
-private fun DescriptionContentPreview() {
+private fun ReadyPreview() {
     MLKitTestTheme {
         DescriptionContent(
-            uiState = DescriptionUiState(
-                description = DescriptionStatus.Success("A cup of coffee on a wooden table."),
-            ),
-            onRetry           = {},
-            onDescribeInCloud = {},
+            uiState    = DescriptionUiState(status = DescriptionStatus.Ready),
+            onIdentify = {},
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun BasicDescriptionPreview() {
+private fun SuccessPreview() {
     MLKitTestTheme {
         DescriptionContent(
-            uiState = DescriptionUiState(
-                description = DescriptionStatus.BasicSuccess(listOf("Cup", "Table", "Food")),
-            ),
-            onRetry           = {},
-            onDescribeInCloud = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CloudDescriptionPreview() {
-    MLKitTestTheme {
-        DescriptionContent(
-            uiState = DescriptionUiState(
-                description = DescriptionStatus.Success(
-                    text      = "A white cup of coffee on a wooden table next to a croissant.",
-                    fromCloud = true,
+            uiState    = DescriptionUiState(
+                status = DescriptionStatus.Success(
+                    """
+                    Species: Eurasian Blue Tit (Cyanistes caeruleus)
+                    Confidence: high
+                    Why: Blue cap, yellow breast and a dark stripe through the eye.
+                    Similar species: Great Tit, which is larger with a black head.
+                    """.trimIndent(),
                 ),
             ),
-            onRetry           = {},
-            onDescribeInCloud = {},
+            onIdentify = {},
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun CloudErrorPreview() {
+private fun ErrorPreview() {
     MLKitTestTheme {
         DescriptionContent(
-            uiState = DescriptionUiState(
-                description = DescriptionStatus.CloudError(listOf("Cup", "Table", "Food")),
-            ),
-            onRetry           = {},
-            onDescribeInCloud = {},
+            uiState    = DescriptionUiState(status = DescriptionStatus.Error(ErrorReason.NoInternet)),
+            onIdentify = {},
         )
     }
 }
