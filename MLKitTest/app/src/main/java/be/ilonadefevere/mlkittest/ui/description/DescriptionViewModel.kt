@@ -12,6 +12,7 @@ import be.ilonadefevere.mlkittest.data.CloudDescriptionRepository
 import be.ilonadefevere.mlkittest.data.FeatureAvailability
 import be.ilonadefevere.mlkittest.data.ImageDescriptionRepository
 import be.ilonadefevere.mlkittest.data.ImageLabelRepository
+import be.ilonadefevere.mlkittest.data.loadPhoto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -88,7 +89,7 @@ class DescriptionViewModel(
     }
 
     private suspend fun loadPhoto(): Bitmap {
-        val photo = repository.loadPhoto(photoPath)
+        val photo = loadPhoto(photoPath)
         _uiState.update { it.copy(photo = photo) }
         return photo
     }

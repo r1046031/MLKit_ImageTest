@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.ilonadefevere.mlkittest.R
+import be.ilonadefevere.mlkittest.data.newPhotoFile
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
@@ -47,7 +48,6 @@ import kotlin.coroutines.resumeWithException
 
 private val ShutterButtonSize = 80.dp
 private val ShutterIconSize   = 36.dp
-private const val PhotoDirectory = "photos"
 
 /** Live camera preview with a shutter button; reports the saved JPEG's path to [onPhotoCaptured]. */
 @Composable
@@ -155,11 +155,6 @@ private fun ShutterButton(
             )
         }
     }
-}
-
-private fun Context.newPhotoFile(): File {
-    val directory = File(cacheDir, PhotoDirectory).apply { mkdirs() }
-    return File(directory, "photo_${System.currentTimeMillis()}.jpg")
 }
 
 /** Saves a JPEG (with EXIF orientation) to [file] and suspends until CameraX has written it. */
