@@ -20,18 +20,17 @@
 ## Student and learning context
 
 - This project is built by a **student** for the **AI Driven Android Development** course. The goal is to learn Android development by working together with AI agents.
-- Explain the *why* behind changes: Compose state, lifecycle, CameraX use cases, permission flow, ML Kit feature availability, and architectural choices.
+- Explain the *why* behind changes: Compose state, lifecycle, CameraX use cases, permission flow, cloud AI consent and error handling, and architectural choices.
 - Act as a guide and mentor. Do not make silent edits; point out key concepts, Kotlin idioms, and Android best practices so the student learns while building.
 
 ## Project
 
-ML Kit GenAI Image Description test app: the user takes a photo and the app describes it with on-device AI. On devices without Gemini Nano, the user can ask cloud Gemini for a full description.
+Bird ID: the user takes or chooses a photo of a bird, and cloud Gemini identifies the species.
 
 - Language: Kotlin
 - UI: Jetpack Compose with Material 3, single activity
-- Camera: CameraX
-- AI: [ML Kit GenAI Image Description API](https://developers.google.com/ml-kit/genai/image-description/android), which runs Gemini Nano on-device through AICore
-- Cloud AI: [Firebase AI Logic](https://firebase.google.com/docs/ai-logic) with the Gemini Developer API backend, used only when the user asks for it
+- Camera: CameraX; gallery through the system Photo Picker (`PickVisualMedia`)
+- AI: [Firebase AI Logic](https://firebase.google.com/docs/ai-logic) with the Gemini Developer API backend, called only after the user taps *Identify*
 - Build: Gradle with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`). Do not hardcode dependency strings in `build.gradle.kts`.
 
 - Package        : `be.ilonadefevere.mlkittest`
@@ -43,37 +42,33 @@ ML Kit GenAI Image Description test app: the user takes a photo and the app desc
 ```
 MLKitTest/app/src/main/java/be/ilonadefevere/mlkittest/
   MainActivity.kt                      edge-to-edge activity hosting AppNavigation
-  data/ImageDescriptionRepository.kt   ML Kit describer: feature check, download, streaming inference
-  data/ImageLabelRepository.kt         ML Kit Image Labeling fallback: top labels for unsupported devices
-  data/CloudDescriptionRepository.kt   Firebase AI Logic: streams a cloud Gemini description on request
+  data/BirdIdentificationRepository.kt Firebase AI Logic: bird-expert prompt, streams Gemini's answer
+  data/PhotoStorage.kt                 cacheDir/photos/ files: new camera file, copy of a picked image, decoding
   ui/navigation/                       Routes.kt, AppNavigation.kt (Navigation 3 keys and NavDisplay)
-  ui/home/                             HomeScreen.kt (round camera button)
+  ui/home/                             HomeScreen.kt (round camera button, Choose image)
   ui/camera/                           CameraScreen.kt, CameraPermission.kt (CameraX and CAMERA permission)
   ui/description/                      DescriptionScreen.kt, DescriptionViewModel.kt, DescriptionUiState.kt
   ui/theme/                            Material 3 theme
 ```
 
-Captured photos are saved to `cacheDir/photos/`; only the file path travels on the back stack.
+Captured and picked photos are saved to `cacheDir/photos/`; only the file path travels on the back stack.
 
 ### Screens
 
 | Screen | Purpose |
 |---|---|
-| Home | Shows a round camera button that opens the camera. |
+| Home | Round camera button that opens the camera, and *Choose image* that opens the Photo Picker. |
 | Camera | Live CameraX preview; captures a photo. Requests the `CAMERA` permission first. |
-| Description | Shows the captured photo and the generated description. On unsupported devices, it shows a basic label description with a button that asks cloud Gemini for a full description. |
+| Description | Shows the photo and *"Identify bird (sends photo to Google)"*, then streams Gemini's answer: species, confidence, evidence and similar species. |
 
-### ML Kit GenAI notes
+### Bird identification notes
 
-- The API only works on supported devices (Gemini Nano via AICore). Always check the feature status before use, and handle the states where the feature is unavailable, downloadable, or downloading.
-- On unsupported devices, fall back to the bundled ML Kit Image Labeling base model and say that the description is basic. The emulator is usually not supported, so it shows the fallback; test Gemini Nano on a real supported device.
-- Release the image describer and image labeler clients when they are no longer needed.
-- Use Context7 to look up the current API before writing ML Kit code; the GenAI APIs are new and change often.
+- The photo is uploaded only after the user taps *"Identify bird (sends photo to Google)"*. The tap is the consent for that one photo; never upload a photo without it.
+- The prompt in `BirdIdentificationRepository` asks for a fixed plain-text layout and forbids guessing: when unsure, Gemini names the bird group, and it says when no bird is in the photo.
+- Failures map to an `ErrorReason` (no internet, configuration, quota, empty answer, unknown) with its own message and *Try again*.
 
 ### Firebase AI Logic notes
 
-- Order: Gemini Nano on-device, then Image Labeling on-device, then cloud Gemini only after the user taps *"Get a better description (sends photo to Google)"*. The tap is the consent for that one photo; never upload a photo without it.
-- If the cloud request fails, keep the basic labels on screen (`DescriptionStatus.CloudError`).
 - Model: `gemini-4-hydrogen`, a stable free-tier model. Check the [models page](https://firebase.google.com/docs/ai-logic/models) before changing it.
 - Setup: each developer adds their own Firebase project's `google-services.json` to `MLKitTest/app/`. The file is git-ignored; never commit it.
 - App Check is enforced for AI Logic. `MainActivity` installs the **debug** provider, so register the debug secret from Logcat (`DebugAppCheckProvider`) in the Firebase console under App Check → Manage debug tokens.
